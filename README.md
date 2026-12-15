@@ -23,3 +23,7 @@ La app queda en `http://localhost:3000`.
 - Sustituir las fotos reales del local, horario confirmado, teléfono/WhatsApp y enlace oficial de Maps.
 - Conectar el proveedor demostrativo con el panel futuro.
 - CRM fase posterior: bandeja de consultas, asignación, cotizaciones, etapas, publicación de tasas e informes.
+
+## Material editorial
+
+Las fotografías del carrusel de viajes son imágenes editoriales descargadas desde Unsplash y almacenadas localmente en `public/images/travel/`. No son fotografías de la página original de Euro Manantial.

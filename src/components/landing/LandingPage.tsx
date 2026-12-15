@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { QuoteCard } from "./QuoteCard";
+import { TravelCarousel } from "./TravelCarousel";
 import { CurrencyCode, QuoteMode } from "@/features/quote/rates";
 import { siteConfig } from "@/config/site";
 
@@ -120,9 +121,10 @@ export default function LandingPage() {
       <aside className="section-rail" aria-label="Navegación lateral">
         <a href="#inicio" aria-label="Inicio"><span>01</span></a>
         <a href="#divisas" aria-label="Divisas"><span>02</span></a>
-        <a href="#como-funciona" aria-label="Cómo funciona"><span>03</span></a>
-        <a href="#como-llegar" aria-label="Cómo llegar"><span>04</span></a>
-        <a href="#preguntas" aria-label="Preguntas frecuentes"><span>05</span></a>
+        <a href="#viajes" aria-label="Viajes"><span>03</span></a>
+        <a href="#como-funciona" aria-label="Cómo funciona"><span>04</span></a>
+        <a href="#como-llegar" aria-label="Cómo llegar"><span>05</span></a>
+        <a href="#preguntas" aria-label="Preguntas frecuentes"><span>06</span></a>
       </aside>
       <header className="site-header">
         <a className="brand" href="#inicio" aria-label="Euro Manantial, inicio">
@@ -135,6 +137,7 @@ export default function LandingPage() {
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Secciones principales">
           <a href="#cotizar" onClick={closeMenu}>Cotizar</a>
           <a href="#divisas" onClick={closeMenu}>Divisas</a>
+          <a href="#viajes" onClick={closeMenu}>Viajes</a>
           <a href="#como-llegar" onClick={closeMenu}>Cómo llegar</a>
           <a href="#preguntas" onClick={closeMenu}>Preguntas frecuentes</a>
         </nav>
@@ -189,6 +192,8 @@ export default function LandingPage() {
             <p className="update-time">Los precios pueden variar varias veces durante el día · America/Bogota</p>
           </div>
         </section>
+
+        <TravelCarousel />
 
         <section className="steps-section" id="como-funciona" aria-labelledby="steps-title">
           <div className="section-wrap">

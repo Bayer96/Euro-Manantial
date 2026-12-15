@@ -108,6 +108,29 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.8rem); line-height: .92; le
 .rates-header { min-height:48px; color:#718084; background:transparent; font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .update-time { margin-top:14px; text-align:right; color:#718084; font-size:.72rem; }
 
+.travel-section { padding:120px 0; background:var(--petroleum); color:white; overflow:hidden; }
+.travel-heading { width:min(1180px,calc(100% - 64px)); margin:0 auto 42px; display:grid; grid-template-columns:1.25fr .75fr; align-items:end; gap:40px; }
+.travel-heading h2 { max-width:760px; color:white; }
+.travel-heading p { max-width:390px; margin:0 0 8px; color:rgba(255,255,255,.68); line-height:1.65; }
+.travel-stage { width:min(1180px,calc(100% - 64px)); margin:auto; }
+.travel-image { position:relative; height:min(620px,68vh); min-height:480px; overflow:hidden; border-radius:28px 28px 28px 8px; background:#173f49; box-shadow:0 34px 90px rgba(0,0,0,.28); }
+.travel-image > img { object-fit:cover; opacity:0; transform:scale(1.08); transition:opacity 900ms ease,transform 6.2s cubic-bezier(.2,.75,.25,1); }
+.travel-image > img.is-active { opacity:1; transform:scale(1); }
+.travel-scrim { position:absolute; inset:0; background:linear-gradient(90deg,rgba(8,31,38,.92) 0%,rgba(8,31,38,.66) 38%,rgba(8,31,38,.08) 78%),linear-gradient(0deg,rgba(8,31,38,.28),transparent 50%); pointer-events:none; }
+.travel-copy { position:absolute; z-index:2; left:clamp(28px,7vw,82px); bottom:clamp(34px,8vw,84px); max-width:520px; }
+.travel-copy > span { color:#efcf91; font-size:.68rem; font-weight:850; letter-spacing:.18em; text-transform:uppercase; }
+.travel-copy h3 { margin:12px 0 12px; color:white; font-size:clamp(3.4rem,7vw,7.2rem); line-height:.82; letter-spacing:-.055em; }
+.travel-copy p { max-width:410px; margin:0 0 24px; color:rgba(255,255,255,.82); font-size:1.05rem; line-height:1.55; }
+.travel-copy button { min-height:48px; border:0; border-radius:999px; padding:0 20px; background:#b88a4a; color:white; font-weight:850; box-shadow:0 14px 34px rgba(184,138,74,.26); transition:transform .25s ease,background .25s ease; }
+.travel-copy button:hover { transform:translateY(-3px); background:#c99d5a; }
+.travel-controls { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:22px; }
+.travel-arrow { width:44px; height:44px; border:1px solid rgba(255,255,255,.18); border-radius:50%; background:rgba(255,255,255,.06); color:white; transition:background .25s ease,border-color .25s ease,transform .25s ease; }
+.travel-arrow:hover { background:var(--brass); border-color:var(--brass); transform:scale(1.06); }
+.travel-dots { display:flex; gap:7px; }
+.travel-dots button { width:38px; height:28px; display:grid; align-items:center; border:0; background:transparent; padding:0; }
+.travel-dots button span { display:block; height:3px; width:100%; border-radius:99px; background:rgba(255,255,255,.24); transition:width .3s ease,background .3s ease,transform .3s ease; }
+.travel-dots button.is-active span { background:#efcf91; transform:scaleY(1.8); }
+
 .steps-section { position:relative; padding:130px 0 140px; background:#dfe9e5; }
 .steps-section::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:80px; background:linear-gradient(165deg,transparent 49.7%,var(--ivory) 50%); }
 .steps-grid { list-style:none; margin:58px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid rgba(16,42,53,.18); }
@@ -182,6 +205,17 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.8rem); line-height: .92; le
   .rates-header { min-height:48px; font-size:.58rem; }
   .rates-row:hover, .rates-row.is-selected { transform:none; }
   .update-time { text-align:left; }
+  .travel-section { padding:82px 0; }
+  .travel-heading { width:calc(100% - 32px); grid-template-columns:1fr; gap:18px; margin-bottom:28px; }
+  .travel-heading h2 { font-size:2.75rem; }
+  .travel-heading p { font-size:.92rem; }
+  .travel-stage { width:calc(100% - 32px); }
+  .travel-image { height:520px; min-height:520px; border-radius:20px 20px 20px 5px; }
+  .travel-scrim { background:linear-gradient(0deg,rgba(8,31,38,.94) 0%,rgba(8,31,38,.45) 58%,rgba(8,31,38,.04) 100%); }
+  .travel-copy { left:22px; right:22px; bottom:28px; }
+  .travel-copy h3 { font-size:3.6rem; }
+  .travel-copy p { font-size:.92rem; }
+  .travel-dots button { width:28px; }
   .steps-section { padding:82px 0 100px; }
   .steps-grid { grid-template-columns:1fr; margin-top:36px; }
   .steps-grid li, .steps-grid li:not(:first-child) { min-height:190px; padding:24px 16px 24px 0; border-right:0; border-bottom:1px solid rgba(16,42,53,.14); }
