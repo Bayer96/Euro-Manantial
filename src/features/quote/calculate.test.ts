@@ -3,15 +3,15 @@ import { calculateQuote } from "./calculate";
 
 describe("calculateQuote", () => {
   it("calcula compra de USD con tasa de venta", () => {
-    const quote = calculateQuote("500", "USD", "buy", 405025n, "valid");
-    expect(quote.delivered).toBe("2.025.125 COP");
+    const quote = calculateQuote("500", "USD", "buy", 345000n, "valid");
+    expect(quote.delivered).toBe("1.725.000 COP");
     expect(quote.received).toBe("500 USD");
   });
 
   it("calcula venta de EUR con tasa de compra", () => {
-    const quote = calculateQuote("100", "EUR", "sell", 430000n, "valid");
+    const quote = calculateQuote("100", "EUR", "sell", 365000n, "valid");
     expect(quote.delivered).toBe("100 EUR");
-    expect(quote.received).toBe("430.000 COP");
+    expect(quote.received).toBe("365.000 COP");
   });
 
   it("maneja cero, negativo e inválido", () => {

@@ -9,11 +9,29 @@ const currencies: { code: CurrencyCode; name: string }[] = [
   { code: "USD", name: "Dólar estadounidense" },
   { code: "EUR", name: "Euro" },
   { code: "MXN", name: "Peso mexicano" },
+  { code: "CAD", name: "Dólar canadiense" },
+  { code: "SOL", name: "Sol peruano" },
+  { code: "AUD", name: "Dólar australiano" },
+  { code: "BRL", name: "Real brasileño" },
+  { code: "GBP", name: "Libra esterlina" },
+  { code: "DOP", name: "Peso dominicano" },
+  { code: "CLP", name: "Peso chileno" },
+  { code: "CHF", name: "Franco suizo" },
+  { code: "ARS", name: "Peso argentino" },
 ];
 const demoTableRates: Record<CurrencyCode, { buy: number; sell: number }> = {
-  USD: { buy: 4012.5, sell: 4050.25 },
-  EUR: { buy: 4300, sell: 4345 },
-  MXN: { buy: 220, sell: 225 },
+  USD: { buy: 3350, sell: 3450 },
+  EUR: { buy: 3650, sell: 3750 },
+  MXN: { buy: 170, sell: 185 },
+  CAD: { buy: 2200, sell: 2350 },
+  SOL: { buy: 950, sell: 1010 },
+  AUD: { buy: 2140, sell: 2280 },
+  BRL: { buy: 580, sell: 670 },
+  GBP: { buy: 4200, sell: 4400 },
+  DOP: { buy: 45, sell: 60 },
+  CLP: { buy: 3, sell: 3.8 },
+  CHF: { buy: 3700, sell: 4190 },
+  ARS: { buy: 2, sell: 3.1 },
 };
 
 export default function LandingPage() {
@@ -94,6 +112,11 @@ export default function LandingPage() {
   return (
     <>
       <div className="scroll-progress" aria-hidden="true"><span /></div>
+      <div className="contact-bar" aria-label="Datos de contacto">
+        <a href={`tel:+573233138253`}>{siteConfig.mobile}</a>
+        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+        <span>Unicentro · Local 320</span>
+      </div>
       <aside className="section-rail" aria-label="Navegación lateral">
         <a href="#inicio" aria-label="Inicio"><span>01</span></a>
         <a href="#divisas" aria-label="Divisas"><span>02</span></a>
@@ -143,7 +166,7 @@ export default function LandingPage() {
                 <span className="module-index">02 / TASAS</span>
                 <h2 id="rates-title">Mesa de cambio</h2>
               </div>
-              <p className="demo-badge">Datos de demostración</p>
+              <p className="demo-badge">Tasas informativas</p>
             </div>
             <div className="rates-table" role="table" aria-label="Tasas de demostración" data-reveal>
               <div className="rates-row rates-header" role="row">
@@ -163,7 +186,7 @@ export default function LandingPage() {
                 );
               })}
             </div>
-            <p className="update-time">Hora de actualización: <strong>09:58:01</strong> · America/Bogota</p>
+            <p className="update-time">Los precios pueden variar varias veces durante el día · America/Bogota</p>
           </div>
         </section>
 
@@ -190,8 +213,8 @@ export default function LandingPage() {
               <p className="location-floor">Segundo piso · Local 320</p>
               <p>{siteConfig.address}</p>
               <dl>
-                <div><dt>Horario</dt><dd>{siteConfig.schedule}</dd></div>
-                <div><dt>Ruta</dt><dd>Ingreso principal y señalización de piso.</dd></div>
+                <div><dt>Teléfono</dt><dd>{siteConfig.phone}</dd></div>
+                <div><dt>WhatsApp</dt><dd>{siteConfig.mobile}</dd></div>
               </dl>
               <div className="location-actions">
                 <a className="button button--gold" href={siteConfig.maps} target="_blank" rel="noreferrer">Cómo llegar</a>

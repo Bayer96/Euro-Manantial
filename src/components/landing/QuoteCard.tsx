@@ -42,7 +42,7 @@ export function QuoteCard({
           <span className="eyebrow">Cotizador</span>
           <h2 id="quote-title">Calcula tu cambio</h2>
         </div>
-        <span className="demo-badge">Datos de demostración</span>
+        <span className="demo-badge">Tasas informativas</span>
       </div>
 
       <div className="segment" aria-label="Tipo de operación">
@@ -66,6 +66,15 @@ export function QuoteCard({
           <option value="USD">USD</option>
           <option value="EUR">EUR</option>
           <option value="MXN">MXN</option>
+          <option value="CAD">CAD</option>
+          <option value="SOL">SOL</option>
+          <option value="AUD">AUD</option>
+          <option value="BRL">BRL</option>
+          <option value="GBP">GBP</option>
+          <option value="DOP">DOP</option>
+          <option value="CLP">CLP</option>
+          <option value="CHF">CHF</option>
+          <option value="ARS">ARS</option>
         </select>
       </div>
 

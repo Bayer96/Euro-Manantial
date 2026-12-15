@@ -1,4 +1,4 @@
-export type CurrencyCode = "USD" | "EUR" | "MXN";
+export type CurrencyCode = "USD" | "EUR" | "MXN" | "CAD" | "SOL" | "AUD" | "BRL" | "GBP" | "DOP" | "CLP" | "CHF" | "ARS";
 export type QuoteMode = "buy" | "sell";
 export type RateStatus = "valid" | "stale" | "missing";
 
@@ -17,9 +17,18 @@ export interface RateProvider {
 }
 
 const DEMO_RATES: Record<CurrencyCode, Omit<CurrencyRate, "code" | "name"> & { name: string }> = {
-  USD: { name: "Dólar estadounidense", buyCents: 401250n, sellCents: 405025n, updatedAt: null },
-  EUR: { name: "Euro", buyCents: 430000n, sellCents: 434500n, updatedAt: null },
-  MXN: { name: "Peso mexicano", buyCents: 22000n, sellCents: 22500n, updatedAt: null },
+  USD: { name: "Dólar estadounidense", buyCents: 335000n, sellCents: 345000n, updatedAt: null },
+  EUR: { name: "Euro", buyCents: 365000n, sellCents: 375000n, updatedAt: null },
+  MXN: { name: "Peso mexicano", buyCents: 17000n, sellCents: 18500n, updatedAt: null },
+  CAD: { name: "Dólar canadiense", buyCents: 220000n, sellCents: 235000n, updatedAt: null },
+  SOL: { name: "Sol peruano", buyCents: 95000n, sellCents: 101000n, updatedAt: null },
+  AUD: { name: "Dólar australiano", buyCents: 214000n, sellCents: 228000n, updatedAt: null },
+  BRL: { name: "Real brasileño", buyCents: 58000n, sellCents: 67000n, updatedAt: null },
+  GBP: { name: "Libra esterlina", buyCents: 420000n, sellCents: 440000n, updatedAt: null },
+  DOP: { name: "Peso dominicano", buyCents: 4500n, sellCents: 6000n, updatedAt: null },
+  CLP: { name: "Peso chileno", buyCents: 300n, sellCents: 380n, updatedAt: null },
+  CHF: { name: "Franco suizo", buyCents: 370000n, sellCents: 419000n, updatedAt: null },
+  ARS: { name: "Peso argentino", buyCents: 200n, sellCents: 310n, updatedAt: null },
 };
 
 export function createDemoRateProvider(forceStatus?: "stale" | "missing"): RateProvider {
