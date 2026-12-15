@@ -192,7 +192,7 @@ export default function LandingPage() {
 
         <section className="steps-section" id="como-funciona" aria-labelledby="steps-title">
           <div className="section-wrap">
-            <span className="module-index" data-reveal>03 / EL RECORRIDO</span>
+            <span className="module-index" data-reveal>04 / EL RECORRIDO</span>
             <h2 id="steps-title" data-reveal>Tres pasos, sin sorpresas</h2>
             <ol className="steps-grid">
               <li data-reveal><span>01</span><h3>Cotiza</h3><p>Elige la moneda y compara entrega y recepción.</p></li>
@@ -208,7 +208,7 @@ export default function LandingPage() {
               <span>Foto del punto pendiente</span>
             </div>
             <div className="location-copy" data-reveal>
-              <span className="module-index">04 / LA DIRECCIÓN</span>
+              <span className="module-index">05 / LA DIRECCIÓN</span>
               <h2 id="location-title">Unicentro Medellín</h2>
               <p className="location-floor">Segundo piso · Local 320</p>
               <p>{siteConfig.address}</p>
@@ -227,7 +227,7 @@ export default function LandingPage() {
         <section className="faq-section" id="preguntas" aria-labelledby="faq-title">
           <div className="section-wrap faq-grid">
             <div data-reveal>
-              <span className="module-index">05 / ACLARACIONES</span>
+              <span className="module-index">06 / ACLARACIONES</span>
               <h2 id="faq-title">Antes de tu visita</h2>
             </div>
             <div className="faq-list" data-reveal>
@@ -249,7 +249,7 @@ export default function LandingPage() {
         <section className="closing-section" aria-labelledby="closing-title">
           <div className="section-wrap closing-grid">
             <div data-reveal>
-              <span className="module-index">06 / CONCLUYE AQUÍ</span>
+              <span className="module-index">07 / CONCLUYE AQUÍ</span>
               <h2 id="closing-title">Cotiza antes de venir</h2>
             </div>
             <a className="button button--gold" href="#cotizar">Ir al cotizador</a>

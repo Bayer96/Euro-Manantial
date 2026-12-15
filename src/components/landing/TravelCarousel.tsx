@@ -4,12 +4,18 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 const destinations = [
-  { name: "México", currency: "MXN", image: "/images/travel/mexico.jpg", eyebrow: "Sol · playa · cultura", copy: "Lleva el peso mexicano listo para cada parada." },
-  { name: "Nueva York", currency: "USD", image: "/images/travel/newyork.jpg", eyebrow: "Nueva York · Estados Unidos", copy: "Dólares preparados para una ciudad que no espera." },
-  { name: "París", currency: "EUR", image: "/images/travel/paris.jpg", eyebrow: "Europa · Francia", copy: "Euro disponible para vivir París a tu ritmo." },
-  { name: "Londres", currency: "GBP", image: "/images/travel/london.jpg", eyebrow: "Reino Unido", copy: "Libra esterlina para una escapada sin sobresaltos." },
-  { name: "Río", currency: "BRL", image: "/images/travel/rio.jpg", eyebrow: "Brasil · Atlántico", copy: "Real brasileño para descubrir Río con libertad." },
-  { name: "Tokio", currency: "USD", image: "/images/travel/tokyo.jpg", eyebrow: "Asia · Japón", copy: "Confirma la divisa disponible antes de iniciar tu viaje." },
+  { name: "Estados Unidos", currency: "USD", image: "/images/travel/newyork.jpg", eyebrow: "USD · Estados Unidos", copy: "Dólares preparados para una ciudad que no espera." },
+  { name: "España", currency: "EUR", image: "/images/travel/espana.jpg", eyebrow: "EUR · Eurozona", copy: "Euros disponibles para vivir España a tu ritmo." },
+  { name: "México", currency: "MXN", image: "/images/travel/mexico.jpg", eyebrow: "MXN · México", copy: "Lleva el peso mexicano listo para cada parada." },
+  { name: "Canadá", currency: "CAD", image: "/images/travel/canadá.jpg", eyebrow: "CAD · Canadá", copy: "Dólares canadienses para recorrer un nuevo horizonte." },
+  { name: "Perú", currency: "SOL", image: "/images/travel/lima.jpg", eyebrow: "SOL · Perú", copy: "Soles peruanos para descubrir Lima y más allá." },
+  { name: "Australia", currency: "AUD", image: "/images/travel/australia.jpg", eyebrow: "AUD · Australia", copy: "Dólares australianos para salir preparado." },
+  { name: "Brasil", currency: "BRL", image: "/images/travel/rio.jpg", eyebrow: "BRL · Brasil", copy: "Reales brasileños para descubrir Río con libertad." },
+  { name: "Reino Unido", currency: "GBP", image: "/images/travel/london.jpg", eyebrow: "GBP · Reino Unido", copy: "Libras esterlinas para una escapada sin sobresaltos." },
+  { name: "República Dominicana", currency: "DOP", image: "/images/travel/republica.jpg", eyebrow: "DOP · Caribe", copy: "Pesos dominicanos para disfrutar el Caribe." },
+  { name: "Chile", currency: "CLP", image: "/images/travel/chile.jpg", eyebrow: "CLP · Chile", copy: "Pesos chilenos preparados para tu próximo recorrido." },
+  { name: "Suiza", currency: "CHF", image: "/images/travel/suiza.jpg", eyebrow: "CHF · Suiza", copy: "Francos suizos para viajar con precisión y calma." },
+  { name: "Argentina", currency: "ARS", image: "/images/travel/argentina.jpg", eyebrow: "ARS · Argentina", copy: "Pesos argentinos para recorrer ciudades y paisajes." },
 ];
 
 export function TravelCarousel() {
