@@ -113,11 +113,6 @@ export default function LandingPage() {
   return (
     <>
       <div className="scroll-progress" aria-hidden="true"><span /></div>
-      <div className="contact-bar" aria-label="Datos de contacto">
-        <a href={`tel:+573233138253`}>{siteConfig.mobile}</a>
-        <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
-        <span>Unicentro · Local 320</span>
-      </div>
       <aside className="section-rail" aria-label="Navegación lateral">
         <a href="#inicio" aria-label="Inicio"><span>01</span></a>
         <a href="#divisas" aria-label="Divisas"><span>02</span></a>

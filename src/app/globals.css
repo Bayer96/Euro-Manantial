@@ -28,11 +28,6 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.8rem); line-height: .92; le
 .scroll-progress { position: fixed; z-index: 100; top: 0; left: 0; right: 0; height: 3px; background: transparent; }
 .scroll-progress span { display:block; width:calc(var(--page-progress) * 100%); height:100%; background:var(--brass); transition:width 80ms linear; }
 
-.contact-bar { position:relative; z-index:51; min-height:34px; display:flex; align-items:center; justify-content:flex-end; gap:22px; padding:7px 4.5vw; background:#126c60; color:white; font-size:.68rem; }
-.contact-bar a { transition:color .2s ease; }
-.contact-bar a:hover { color:#f0c982; }
-.contact-bar span { color:rgba(255,255,255,.76); }
-
 .section-rail { position:fixed; z-index:45; left:18px; top:50%; display:flex; flex-direction:column; gap:6px; transform:translateY(-50%); }
 .section-rail a { width:34px; height:34px; display:grid; place-items:center; border:1px solid transparent; border-radius:50%; color:rgba(255,255,255,.58); background:rgba(16,42,53,.28); backdrop-filter:blur(8px); font-size:.58rem; transition:width .25s ease,border-color .25s ease,background .25s ease,color .25s ease,transform .25s ease; }
 .section-rail a.is-active { width:44px; border-color:rgba(184,138,74,.72); color:#f5d79b; background:rgba(16,42,53,.82); transform:translateX(4px); }
@@ -173,8 +168,6 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.8rem); line-height: .92; le
 
 @media (max-width:760px) {
   html { scroll-padding-top:68px; }
-  .contact-bar { min-height:32px; justify-content:center; gap:10px; padding:7px 12px; }
-  .contact-bar a:nth-of-type(2), .contact-bar span { display:none; }
   h1 { font-size:clamp(3.15rem,14vw,4.6rem); }
   h2 { font-size:2.75rem; }
   .section-wrap, .hero-grid { width:calc(100% - 32px); }
