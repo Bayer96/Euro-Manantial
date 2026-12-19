@@ -13,10 +13,22 @@ export interface QuoteResult {
 function parseFixedAmount(input: string): { cents: bigint } | null {
   const trimmed = input.trim();
   if (!trimmed) return null;
-  if (!/^[-+]?(?:\d+)(?:[.,]\d{0,2})?$/.test(trimmed)) return null;
+  if (!/^[-+]?(?:\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,]\d{0,2})?$/.test(trimmed)) return null;
   const negative = trimmed.startsWith("-");
-  const unsigned = trimmed.replace(/^[-+]/, "").replace(",", ".");
-  const [whole, fraction = ""] = unsigned.split(".");
+  const unsigned = trimmed.replace(/^[-+]/, "");
+  const lastComma = unsigned.lastIndexOf(",");
+  const lastDot = unsigned.lastIndexOf(".");
+  const decimalSeparator = lastComma > lastDot ? "," : ".";
+  const separatorIndex = decimalSeparator === "," ? lastComma : lastDot;
+  const hasDecimal = (unsigned.match(/[.,]/g)?.length ?? 0) > 0 &&
+    unsigned.slice(separatorIndex + 1).length <= 2;
+  const normalized = hasDecimal
+    ? unsigned.slice(0, separatorIndex).replace(/[.,]/g, "") +
+      "." +
+      unsigned.slice(separatorIndex + 1)
+    : unsigned.replace(/[.,]/g, "");
+  if (!/^\d+(?:\.\d{0,2})?$/.test(normalized)) return null;
+  const [whole, fraction = ""] = normalized.split(".");
   const normalizedFraction = (fraction + "00").slice(0, 2);
   return { cents: (BigInt(whole || "0") * 100n + BigInt(normalizedFraction)) * (negative ? -1n : 1n) };
 }
