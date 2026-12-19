@@ -1,6 +1,26 @@
-export type CurrencyCode = "USD" | "EUR" | "MXN" | "CAD" | "SOL" | "AUD" | "BRL" | "GBP" | "DOP" | "CLP" | "CHF" | "ARS";
+const DEMO_RATE_DATA = {
+  USD: { name: "Dólar estadounidense", buyCents: 333000n, sellCents: 343000n },
+  EUR: { name: "Euro", buyCents: 366000n, sellCents: 376000n },
+  MXN: { name: "Peso mexicano", buyCents: 17000n, sellCents: 18500n },
+  CAD: { name: "Dólar canadiense", buyCents: 218000n, sellCents: 233000n },
+  PEN: { name: "Sol peruano", buyCents: 95000n, sellCents: 101000n },
+  AUD: { name: "Dólar australiano", buyCents: 214000n, sellCents: 228000n },
+  BRL: { name: "Real brasileño", buyCents: 58000n, sellCents: 67000n },
+  GBP: { name: "Libra esterlina", buyCents: 420000n, sellCents: 440000n },
+  DOP: { name: "Peso dominicano", buyCents: 4500n, sellCents: 6000n },
+  CLP: { name: "Peso chileno", buyCents: 300n, sellCents: 380n },
+  CHF: { name: "Franco suizo", buyCents: 370000n, sellCents: 413000n },
+  ARS: { name: "Peso argentino", buyCents: 200n, sellCents: 310n },
+} as const;
+
+export type CurrencyCode = keyof typeof DEMO_RATE_DATA;
 export type QuoteMode = "buy" | "sell";
 export type RateStatus = "valid" | "stale" | "missing";
+
+export const DEMO_CURRENCIES = (Object.keys(DEMO_RATE_DATA) as CurrencyCode[]).map((code) => ({
+  code,
+  name: DEMO_RATE_DATA[code].name,
+}));
 
 export interface CurrencyRate {
   code: CurrencyCode;
@@ -16,30 +36,15 @@ export interface RateProvider {
   getUpdatedAt(code: CurrencyCode): string | null;
 }
 
-const DEMO_RATES: Record<CurrencyCode, Omit<CurrencyRate, "code" | "name"> & { name: string }> = {
-  USD: { name: "Dólar estadounidense", buyCents: 335000n, sellCents: 345000n, updatedAt: null },
-  EUR: { name: "Euro", buyCents: 365000n, sellCents: 375000n, updatedAt: null },
-  MXN: { name: "Peso mexicano", buyCents: 17000n, sellCents: 18500n, updatedAt: null },
-  CAD: { name: "Dólar canadiense", buyCents: 220000n, sellCents: 235000n, updatedAt: null },
-  SOL: { name: "Sol peruano", buyCents: 95000n, sellCents: 101000n, updatedAt: null },
-  AUD: { name: "Dólar australiano", buyCents: 214000n, sellCents: 228000n, updatedAt: null },
-  BRL: { name: "Real brasileño", buyCents: 58000n, sellCents: 67000n, updatedAt: null },
-  GBP: { name: "Libra esterlina", buyCents: 420000n, sellCents: 440000n, updatedAt: null },
-  DOP: { name: "Peso dominicano", buyCents: 4500n, sellCents: 6000n, updatedAt: null },
-  CLP: { name: "Peso chileno", buyCents: 300n, sellCents: 380n, updatedAt: null },
-  CHF: { name: "Franco suizo", buyCents: 370000n, sellCents: 419000n, updatedAt: null },
-  ARS: { name: "Peso argentino", buyCents: 200n, sellCents: 310n, updatedAt: null },
-};
-
 export function createDemoRateProvider(forceStatus?: "stale" | "missing"): RateProvider {
-  const now = Date.parse("2026-12-15T14:58:01.166Z");
+  const now = Date.parse("2026-12-19T14:49:00Z");
   const bogotaTime = new Date(now).toISOString();
 
   return {
     getRate(code) {
-      const source = DEMO_RATES[code];
-      let buyCents = source.buyCents;
-      let sellCents = source.sellCents;
+      const source = DEMO_RATE_DATA[code];
+      let buyCents: bigint | null = source.buyCents;
+      let sellCents: bigint | null = source.sellCents;
       let updatedAt: string | null = bogotaTime;
 
       if (forceStatus === "stale") updatedAt = new Date(now - 20 * 60 * 1000).toISOString();
@@ -53,7 +58,7 @@ export function createDemoRateProvider(forceStatus?: "stale" | "missing"): RateP
     },
     getStatus(code) {
       if (forceStatus) return forceStatus;
-      const rate = DEMO_RATES[code];
+      const rate = DEMO_RATE_DATA[code];
       if (rate.buyCents === null || rate.sellCents === null) return "missing";
       return "valid";
     },

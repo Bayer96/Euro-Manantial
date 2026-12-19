@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { calculateQuote } from "@/features/quote/calculate";
 import { createDemoRateProvider, CurrencyCode, QuoteMode } from "@/features/quote/rates";
+import { getAvailabilityUrl } from "@/config/site";
 
 export interface QuoteCardProps {
   currency: CurrencyCode;
@@ -42,7 +43,7 @@ export function QuoteCard({
           <span className="eyebrow">Cotizador</span>
           <h2 id="quote-title">Calcula tu cambio</h2>
         </div>
-        <span className="demo-badge">Tasas informativas</span>
+        <span className="demo-badge">Tasas de demostración</span>
       </div>
 
       <div className="segment" aria-label="Tipo de operación">
@@ -67,7 +68,7 @@ export function QuoteCard({
           <option value="EUR">EUR</option>
           <option value="MXN">MXN</option>
           <option value="CAD">CAD</option>
-          <option value="SOL">SOL</option>
+          <option value="PEN">PEN</option>
           <option value="AUD">AUD</option>
           <option value="BRL">BRL</option>
           <option value="GBP">GBP</option>
@@ -96,6 +97,9 @@ export function QuoteCard({
         <span>Actualización: {updated} · Bogotá</span>
         <span>{currency} / COP</span>
       </div>
+      <a className="quote-confirm" href={getAvailabilityUrl(currency)} target="_blank" rel="noreferrer">
+        Consultar disponibilidad · {currency}
+      </a>
 
       <details className="rate-simulators">
         <summary>Simular estado de tasa</summary>

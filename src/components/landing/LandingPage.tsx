@@ -1,57 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { QuoteCard } from "./QuoteCard";
 import { TravelCarousel } from "./TravelCarousel";
-import { CurrencyCode, QuoteMode } from "@/features/quote/rates";
-import { siteConfig } from "@/config/site";
+import { createDemoRateProvider, CurrencyCode, DEMO_CURRENCIES, QuoteMode } from "@/features/quote/rates";
+import { getAvailabilityUrl, siteConfig } from "@/config/site";
+import { HeroMediaCarousel } from "./HeroMediaCarousel";
 
-const currencies: { code: CurrencyCode; name: string }[] = [
-  { code: "USD", name: "Dólar estadounidense" },
-  { code: "EUR", name: "Euro" },
-  { code: "MXN", name: "Peso mexicano" },
-  { code: "CAD", name: "Dólar canadiense" },
-  { code: "SOL", name: "Sol peruano" },
-  { code: "AUD", name: "Dólar australiano" },
-  { code: "BRL", name: "Real brasileño" },
-  { code: "GBP", name: "Libra esterlina" },
-  { code: "DOP", name: "Peso dominicano" },
-  { code: "CLP", name: "Peso chileno" },
-  { code: "CHF", name: "Franco suizo" },
-  { code: "ARS", name: "Peso argentino" },
-];
-const demoTableRates: Record<CurrencyCode, { buy: number; sell: number }> = {
-  USD: { buy: 3350, sell: 3450 },
-  EUR: { buy: 3650, sell: 3750 },
-  MXN: { buy: 170, sell: 185 },
-  CAD: { buy: 2200, sell: 2350 },
-  SOL: { buy: 950, sell: 1010 },
-  AUD: { buy: 2140, sell: 2280 },
-  BRL: { buy: 580, sell: 670 },
-  GBP: { buy: 4200, sell: 4400 },
-  DOP: { buy: 45, sell: 60 },
-  CLP: { buy: 3, sell: 3.8 },
-  CHF: { buy: 3700, sell: 4190 },
-  ARS: { buy: 2, sell: 3.1 },
-};
+const demoProvider = createDemoRateProvider();
 
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
   const [mode, setMode] = useState<QuoteMode>("buy");
-  const [amount, setAmount] = useState("500");
+  const [amount, setAmount] = useState("");
   useEffect(() => {
     const hash = window.location.hash;
     if (hash) window.requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView({ block: "start" }));
-
-    const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add("is-visible");
-      }),
-      { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
-    );
-    items.forEach((item) => observer.observe(item));
 
     let frame = 0;
     const onScroll = () => {
@@ -96,7 +62,6 @@ export default function LandingPage() {
     sections.forEach((section) => navObserver.observe(section));
 
     return () => {
-      observer.disconnect();
       navObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
@@ -108,22 +73,30 @@ export default function LandingPage() {
     document.querySelector("#cotizar")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const quoteCurrency = (code: CurrencyCode) => {
+    setCurrency(code);
+    window.requestAnimationFrame(() => {
+      document.querySelector("#cotizar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#quote-amount")?.focus());
+    });
+  };
+
   const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
       <div className="scroll-progress" aria-hidden="true"><span /></div>
       <aside className="section-rail" aria-label="Navegación lateral">
-        <a href="#inicio" aria-label="Inicio"><span>01</span></a>
-        <a href="#divisas" aria-label="Divisas"><span>02</span></a>
-        <a href="#viajes" aria-label="Viajes"><span>03</span></a>
-        <a href="#como-funciona" aria-label="Cómo funciona"><span>04</span></a>
-        <a href="#como-llegar" aria-label="Cómo llegar"><span>05</span></a>
-        <a href="#preguntas" aria-label="Preguntas frecuentes"><span>06</span></a>
+        <a href="#inicio" aria-label="Inicio"><span /></a>
+        <a href="#divisas" aria-label="Divisas"><span /></a>
+        <a href="#viajes" aria-label="Viajes"><span /></a>
+        <a href="#como-funciona" aria-label="Cómo funciona"><span /></a>
+        <a href="#como-llegar" aria-label="Cómo llegar"><span /></a>
+        <a href="#preguntas" aria-label="Preguntas frecuentes"><span /></a>
       </aside>
       <header className="site-header">
         <a className="brand" href="#inicio" aria-label="Euro Manantial, inicio">
-          <img src="/brand/logo-claro.svg" alt="Euro Manantial" />
+          <Image src="/brand/logo-official.png" alt="Euro Manantial" width={172} height={44} />
         </a>
         <button className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((open) => !open)}>
           <span className="sr-only">Abrir menú</span>
@@ -140,14 +113,19 @@ export default function LandingPage() {
 
       <main>
         <section className="hero" id="inicio" aria-labelledby="hero-title">
+          <HeroMediaCarousel />
           <div className="hero-grid">
             <div className="hero-copy" data-reveal>
-              <span className="hero-index">01 / CAMBIO LOCAL</span>
+              <span className="hero-index">CAMBIO LOCAL</span>
               <h1 id="hero-title">Cambio de divisas en Unicentro Medellín</h1>
               <p>Una cotización clara antes de cruzar la puerta.</p>
             </div>
             <div className="hero-quote" data-reveal>
               <QuoteCard currency={currency} mode={mode} amount={amount} onCurrencyChange={setCurrency} onModeChange={setMode} onAmountChange={setAmount} />
+            </div>
+            <div className="hero-location">
+              <span>Unicentro Medellín · Segundo piso · Local 320</span>
+              <a href={getAvailabilityUrl(currency)}>Consultar disponibilidad · {currency}</a>
             </div>
           </div>
           <div className="hero-bottom" aria-hidden="true">
@@ -161,10 +139,10 @@ export default function LandingPage() {
           <div className="section-wrap">
             <div className="section-heading" data-reveal>
               <div>
-                <span className="module-index">02 / TASAS</span>
+                <span className="module-index">TASAS</span>
                 <h2 id="rates-title">Mesa de cambio</h2>
               </div>
-              <p className="demo-badge">Tasas informativas</p>
+              <p className="demo-badge">Tasas de demostración</p>
             </div>
             <div className="rates-table" role="table" aria-label="Tasas de demostración" data-reveal>
               <div className="rates-row rates-header" role="row">
@@ -172,14 +150,19 @@ export default function LandingPage() {
                 <span role="columnheader">Si compras la divisa</span>
                 <span role="columnheader">Si vendes la divisa</span>
               </div>
-              {currencies.map((item) => {
-                const rate = demoTableRates[item.code];
-                const format = (value: number) => value.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 2 });
+              {DEMO_CURRENCIES.map((item) => {
+                const rate = demoProvider.getRate(item.code);
+                const updated = rate.updatedAt
+                  ? new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(rate.updatedAt))
+                  : "—";
+                const format = (value: bigint | null) => value === null
+                  ? "—"
+                  : (Number(value) / 100).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 2 });
                 return (
                   <button className={`rates-row${currency === item.code ? " is-selected" : ""}`} role="row" type="button" key={item.code} onClick={() => selectCurrency(item.code)} aria-label={`Elegir ${item.name}`}>
-                    <span role="cell"><b>{item.code}</b><small>{item.name}</small></span>
-                    <span role="cell">{format(rate.sell)} <small>COP por {item.code}</small></span>
-                    <span role="cell">{format(rate.buy)} <small>COP por {item.code}</small></span>
+                    <span role="cell"><b>{item.code}</b><small>{item.name}</small><small>Actualización: {updated} · Bogotá</small></span>
+                    <span role="cell">{format(rate.sellCents)} <small>COP por {item.code}</small></span>
+                    <span role="cell">{format(rate.buyCents)} <small>COP por {item.code}</small></span>
                   </button>
                 );
               })}
@@ -188,27 +171,33 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <TravelCarousel />
+        <TravelCarousel currency={currency} onQuoteCurrency={quoteCurrency} />
 
         <section className="steps-section" id="como-funciona" aria-labelledby="steps-title">
           <div className="section-wrap">
-            <span className="module-index" data-reveal>04 / EL RECORRIDO</span>
+            <span className="module-index" data-reveal>EL RECORRIDO</span>
             <h2 id="steps-title" data-reveal>Tres pasos, sin sorpresas</h2>
             <ol className="steps-grid">
-              <li data-reveal><span>01</span><h3>Cotiza</h3><p>Elige la moneda y compara entrega y recepción.</p></li>
-              <li data-reveal><span>02</span><h3>Confirma disponibilidad</h3><p>Un asesor valida la operación antes de tu visita.</p></li>
-              <li data-reveal><span>03</span><h3>Visita el local</h3><p>Encuéntranos en Unicentro Medellín, segundo piso.</p></li>
+              <li data-reveal><h3>Cotiza</h3><p>Elige la moneda y compara entrega y recepción.</p></li>
+              <li data-reveal><h3>Confirma disponibilidad</h3><p>Un asesor valida la operación antes de tu visita.</p></li>
+              <li data-reveal><h3>Visita el local</h3><p>Encuéntranos en Unicentro Medellín, segundo piso.</p></li>
             </ol>
           </div>
         </section>
 
         <section className="location-section" id="como-llegar" aria-labelledby="location-title">
           <div className="location-grid">
-            <div className="location-photo" role="img" aria-label="Imagen conceptual del local de cambio" data-parallax>
-              <span>Foto del punto pendiente</span>
+            <div className="location-photo" data-parallax>
+              <Image
+                src="/images/official/local.jpeg"
+                alt="Foto oficial del local Euro Manantial en Centro Comercial Unicentro"
+                fill
+                sizes="(max-width:760px) 100vw, 55vw"
+              />
+              <span className="location-floor-label">Segundo piso · Local 320</span>
             </div>
             <div className="location-copy" data-reveal>
-              <span className="module-index">05 / LA DIRECCIÓN</span>
+              <span className="module-index">LA DIRECCIÓN</span>
               <h2 id="location-title">Unicentro Medellín</h2>
               <p className="location-floor">Segundo piso · Local 320</p>
               <p>{siteConfig.address}</p>
@@ -218,7 +207,7 @@ export default function LandingPage() {
               </dl>
               <div className="location-actions">
                 <a className="button button--gold" href={siteConfig.maps} target="_blank" rel="noreferrer">Cómo llegar</a>
-                <a className="button button--outline" href={siteConfig.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
+                <a className="button button--outline" href={getAvailabilityUrl(currency)} target="_blank" rel="noreferrer">Consultar disponibilidad</a>
               </div>
             </div>
           </div>
@@ -227,15 +216,16 @@ export default function LandingPage() {
         <section className="faq-section" id="preguntas" aria-labelledby="faq-title">
           <div className="section-wrap faq-grid">
             <div data-reveal>
-              <span className="module-index">06 / ACLARACIONES</span>
+              <span className="module-index">ACLARACIONES</span>
               <h2 id="faq-title">Antes de tu visita</h2>
             </div>
             <div className="faq-list" data-reveal>
               {[
                 ["¿Cómo sé cuánto voy a recibir?", "Usa el cotizador para estimar la operación con la tasa demostrativa. El asesor confirma disponibilidad antes de la visita."],
                 ["¿Puedo comprar o vender divisas?", "Sí. Cambia entre “Quiero comprar” y “Quiero vender”; el cálculo usa el sentido adecuado de la mesa."],
-                ["¿Dónde queda Euro Manantial?", "Estamos en Unicentro Medellín, segundo piso, local 320. El enlace de Maps es configurable."],
-                ["¿Qué datos necesito llevar?", "Confirma los requisitos vigentes por WhatsApp antes de desplazarte, ya que pueden variar según la operación."],
+                ["¿Dónde queda Euro Manantial?", "Estamos en Unicentro Medellín, segundo piso, local 320."],
+                ["¿Qué datos necesito llevar?", "Si eres colombiano: cédula o tarjeta de identidad. Si eres extranjero: pasaporte, cédula de extranjería, DNI para países del pacto andino y Mercosur, o PEP para venezolanos."],
+                ["¿Qué límites y reglas aplican?", "La cantidad máxima depende de la existencia y disponibilidad. Toda operación exige una declaración firmada y no se puede cambiar divisas a nombre de otra persona."],
               ].map(([question, answer]) => (
                 <details key={question}>
                   <summary>{question}</summary>
@@ -249,7 +239,7 @@ export default function LandingPage() {
         <section className="closing-section" aria-labelledby="closing-title">
           <div className="section-wrap closing-grid">
             <div data-reveal>
-              <span className="module-index">07 / CONCLUYE AQUÍ</span>
+              <span className="module-index">CONCLUYE AQUÍ</span>
               <h2 id="closing-title">Cotiza antes de venir</h2>
             </div>
             <a className="button button--gold" href="#cotizar">Ir al cotizador</a>
@@ -258,8 +248,17 @@ export default function LandingPage() {
       </main>
 
       <footer className="site-footer">
-        <img src="/brand/logo-claro.svg" alt="" />
-        <p>Euro Manantial · Unicentro Medellín</p>
+        <Image src="/brand/logo-official.png" alt="" width={170} height={44} />
+        <div>
+          <p>Euro Manantial · Centro Comercial Unicentro</p>
+          <p>{siteConfig.legalNotice}</p>
+          <Image src="/images/official/vigilado.png" alt="Vigilado por la DIAN y el Banco de la República" width={140} height={20} />
+          <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          <div className="footer-social">
+            <a href={siteConfig.facebook} target="_blank" rel="noreferrer">Facebook</a>
+            <a href={siteConfig.instagram} target="_blank" rel="noreferrer">Instagram</a>
+          </div>
+        </div>
       </footer>
     </>
   );
