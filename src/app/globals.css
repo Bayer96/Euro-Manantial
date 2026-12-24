@@ -95,19 +95,6 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.6rem); line-height: .92; le
 .hero-location a { color:#efcf91; font-weight:800; }
 .hero-bottom { position:absolute; z-index:4; left:4.5vw; right:4.5vw; bottom:22px; display:flex; align-items:center; gap:18px; color:rgba(255,255,255,.42); font-size:.58rem; letter-spacing:.18em; }
 .hero-line { height:1px; flex:1; background:rgba(184,138,74,.38); }
-.ribbon-scene { position:absolute; z-index:4; right:2.5vw; bottom:14px; width:290px; height:220px; pointer-events:none; }
-.ribbon-fallback, .ribbon-scene canvas { position:absolute; inset:0; width:100%; height:100%; }
-.ribbon-fallback { background:url("/images/cinta-estatica.webp") center/contain no-repeat; transition:opacity .35s ease; }
-.ribbon-scene canvas { opacity:0; transition:opacity .35s ease; }
-.ribbon-scene[data-loaded="true"] .ribbon-fallback { opacity:0; }
-.ribbon-scene[data-loaded="true"] canvas { opacity:1; }
-.ribbon-particle { position:absolute; width:9px; height:9px; left:15%; top:68%; border-radius:50%; background:#efcf91; box-shadow:0 0 18px #efcf91; animation:ribbon-flight 5.5s ease-in-out infinite; }
-@keyframes ribbon-flight {
-  0%,15% { transform:translate(0,0) scale(.6); opacity:0; }
-  32% { opacity:1; }
-  72% { transform:translate(185px,-105px) scale(1); opacity:1; }
-  100% { transform:translate(185px,-105px) scale(.35); opacity:0; }
-}
 
 
 .quote-card { background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(245,242,234,.96)); color:var(--ink); border:1px solid rgba(255,255,255,.72); border-radius:24px 24px 24px 5px; padding:28px; box-shadow:0 34px 90px rgba(0,0,0,.34); position:relative; z-index:5; overflow:hidden; }
@@ -135,11 +122,10 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.6rem); line-height: .92; le
 .segment button { min-height:42px; border:0; border-radius:8px; background:transparent; color:var(--ink); font-size:.82rem; font-weight:800; }
 .segment button.active { background:var(--mineral); color:white; box-shadow:0 9px 20px rgba(18,108,96,.24); }
 .amount-label { display:block; margin-bottom:8px; font-size:.74rem; font-weight:800; }
-.amount-row { display:grid; grid-template-columns:1fr 88px; border:1px solid rgba(16,42,53,.12); border-radius:12px; overflow:hidden; background:white; }
+.amount-row { display:grid; grid-template-columns:1fr 132px; border:1px solid rgba(16,42,53,.12); border-radius:12px; overflow:hidden; background:white; }
 .amount-row input, .amount-row select { height:50px; border:0; background:white; color:var(--ink); }
 .amount-row input { width:100%; padding:0 14px; font-size:1.05rem; }
-.amount-row select { border-left:1px solid var(--line); padding:0 8px; }
-.amount-row input#quote-currency { border-left:1px solid var(--line); padding:0 8px; text-align:center; font-weight:850; }
+.amount-row select { border-left:1px solid var(--line); padding:0 8px; font-size:.72rem; font-weight:800; }
 .amount-row input:focus, .amount-row select:focus { outline:3px solid rgba(18,108,96,.18); outline-offset:-3px; }
 .amount-shortcuts { display:flex; gap:6px; margin-top:8px; }
 .amount-shortcuts button { border:1px solid var(--line); border-radius:999px; padding:7px 10px; background:white; color:var(--ink); font-size:.72rem; }
@@ -288,8 +274,6 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.6rem); line-height: .92; le
   .hero { min-height:0; }
   .hero-media-shade { background:linear-gradient(180deg,rgba(8,31,38,.82) 0%,rgba(8,31,38,.66) 56%,rgba(8,31,38,.92) 100%); }
   .hero-media-controls { left:16px; right:16px; bottom:18px; justify-content:center; }
-  .ribbon-scene { right:-45px; bottom:8px; width:210px; height:170px; opacity:.72; }
-  .ribbon-particle { animation-duration:4.5s; }
   .hero-grid { min-height:0; grid-template-columns:1fr; grid-template-areas:"copy" "tool" "location"; align-content:start; gap:24px; padding-top:48px; }
   .hero-tool-grid { grid-template-columns:1fr; }
   .hero-copy { max-width:none; }
@@ -355,9 +339,6 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.6rem); line-height: .92; le
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior:auto; }
   .em-map-route { animation:none; }
-  .ribbon-particle { animation:none; display:none; }
-  .ribbon-scene canvas { display:none; }
-  .ribbon-fallback { opacity:1 !important; }
 }
 
 @media (hover:hover) {

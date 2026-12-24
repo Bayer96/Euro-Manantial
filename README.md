@@ -44,7 +44,7 @@ npm.cmd run build
 npm.cmd run test:e2e
 ```
 
-Las pruebas de navegador cubren compra, venta, estados de tasa, selección desde la tabla, `Cotizar EUR`, `Cotizar PEN`, teclado, gestos móviles, movimiento reducido, carga del modelo y desbordamiento a 360 px.
+Las pruebas de navegador cubren compra, venta, estados de tasa, selección desde la tabla, `Cotizar EUR`, `Cotizar PEN`, teclado, gestos móviles, movimiento reducido y desbordamiento a 360 px.
 
 ## Librerías nuevas
 

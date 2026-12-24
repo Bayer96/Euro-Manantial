@@ -13,6 +13,13 @@ test("muestra referencia Wilkinson sin presentarla como tasa propia", async ({ p
   await expect(page.getByText("Conversión estimada", { exact: true }).first()).toBeVisible();
 });
 
+test("selector ofrece las doce monedas", async ({ page }) => {
+  const options = await page.getByLabel("Moneda", { exact: true }).locator("option").allTextContents();
+  expect(options).toHaveLength(12);
+  expect(options).toContain("EUR · Euro");
+  expect(options).toContain("PEN · Sol peruano");
+});
+
 test("muestra las doce monedas en la mesa", async ({ page }) => {
   const codes = ["USD", "EUR", "MXN", "CAD", "PEN", "AUD", "BRL", "GBP", "DOP", "CLP", "CHF", "ARS"];
   for (const code of codes) {
@@ -132,9 +139,8 @@ test("móvil permite arrastre y no desborda a 360 px", async ({ page }) => {
   expect(sizes.scrollWidth).toBeLessThanOrEqual(sizes.innerWidth);
 });
 
-test("movimiento reducido usa el respaldo estático", async ({ page }) => {
+test("no muestra la escena móvil retirada", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".ribbon-fallback")).toBeVisible();
-  await expect(page.locator(".ribbon-scene canvas")).toBeHidden();
+  await expect(page.locator(".ribbon-scene")).toHaveCount(0);
 });

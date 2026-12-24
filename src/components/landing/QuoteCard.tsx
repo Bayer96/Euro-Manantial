@@ -86,23 +86,15 @@ export function QuoteCard({
           aria-describedby="quote-message"
         />
         <label className="sr-only" htmlFor="quote-currency">Moneda</label>
-        <input
+        <select
           id="quote-currency"
-          list="currency-options"
           value={currency}
-          onChange={(event) => {
-            const query = event.target.value.trim().toLowerCase();
-            const match = DEMO_CURRENCIES.find((item) =>
-              item.code.toLowerCase() === query || item.name.toLowerCase() === query,
-            );
-            if (match) onCurrencyChange(match.code);
-          }}
-        />
-        <datalist id="currency-options">
+          onChange={(event) => onCurrencyChange(event.target.value as CurrencyCode)}
+        >
           {DEMO_CURRENCIES.map((item) => (
-            <option key={item.code} value={item.code} label={item.name} />
+            <option key={item.code} value={item.code}>{item.code} · {item.name}</option>
           ))}
-        </datalist>
+        </select>
       </div>
 
       <div className="amount-shortcuts" aria-label="Atajos de monto en divisa extranjera">

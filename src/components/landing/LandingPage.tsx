@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { QuoteCard } from "./QuoteCard";
 import { TravelCarousel } from "./TravelCarousel";
 import { createDemoRateProvider, createLiveRateProvider, CurrencyCode, DEMO_CURRENCIES, QuoteMode } from "@/features/quote/rates";
@@ -10,11 +9,6 @@ import { useLiveRates } from "@/features/quote/use-live-rates";
 import { approvedResponses, getAvailabilityUrl, siteConfig } from "@/config/site";
 import { HelpBubble } from "./HelpBubble";
 import { HistoryPanel } from "./HistoryPanel";
-
-const RibbonScene = dynamic(
-  () => import("./RibbonScene").then((module) => module.RibbonScene),
-  { ssr: false, loading: () => <div className="ribbon-scene ribbon-scene--loading" aria-hidden="true" /> },
-);
 
 function formatRate(value: bigint | null) {
   return value === null
@@ -198,7 +192,6 @@ export default function LandingPage() {
               <a href={getAvailabilityUrl()}>Consultar disponibilidad</a>
             </div>
           </div>
-          <RibbonScene />
         </section>
 
         <section className="rates-section" id="divisas" aria-labelledby="rates-title">
