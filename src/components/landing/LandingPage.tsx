@@ -54,9 +54,6 @@ export default function LandingPage() {
     const onScroll = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        document.documentElement.style.setProperty("--page-progress", `${max > 0 ? y / max : 0}`);
         document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((element) => {
           const rect = element.getBoundingClientRect();
           const offset = (rect.top - window.innerHeight * 0.5) * -0.035;
@@ -118,9 +115,6 @@ export default function LandingPage() {
   };
 
   const closeMenu = () => setMenuOpen(false);
-  const featuredCurrencies = DEMO_CURRENCIES.slice(0, 3);
-  const remainingCurrencies = DEMO_CURRENCIES.slice(3);
-
   const renderRateRow = (item: (typeof DEMO_CURRENCIES)[number]) => {
     const rate = rateProvider.getRate(item.code);
     const status = rateProvider.getStatus(item.code);
@@ -156,7 +150,6 @@ export default function LandingPage() {
 
   return (
     <>
-      <div className="scroll-progress" aria-hidden="true"><span /></div>
       <header className="site-header">
         <a className="brand brand--dark" href="#inicio" aria-label="Euro Manantial, inicio">
           <Image src="/brand/logo-official.png" alt="Euro Manantial" width={172} height={38} priority />
@@ -229,14 +222,8 @@ export default function LandingPage() {
                 <span role="columnheader">{isLive ? "Referencia de mercado" : "Compra mesa"}</span>
                 <span role="columnheader">{isLive ? "Conversión estimada" : "Venta mesa"}</span>
               </div>
-              {featuredCurrencies.map(renderRateRow)}
+              {DEMO_CURRENCIES.map(renderRateRow)}
             </div>
-            <details className="rates-more">
-              <summary>Ver las 12 monedas</summary>
-              <div className="rates-table" role="table" aria-label="Resto de divisas">
-                {remainingCurrencies.map(renderRateRow)}
-              </div>
-            </details>
             <p className="update-time">
               {isLive
                 ? <>Fuente: <a href={liveRates.snapshot?.sourceUrl} target="_blank" rel="noreferrer">Wilkinsonpc · comprobación automática cada minuto</a></>

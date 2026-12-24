@@ -13,6 +13,13 @@ test("muestra referencia Wilkinson sin presentarla como tasa propia", async ({ p
   await expect(page.getByText("Conversión estimada", { exact: true }).first()).toBeVisible();
 });
 
+test("muestra las doce monedas en la mesa", async ({ page }) => {
+  const codes = ["USD", "EUR", "MXN", "CAD", "PEN", "AUD", "BRL", "GBP", "DOP", "CLP", "CHF", "ARS"];
+  for (const code of codes) {
+    await expect(page.locator(".rates-row").filter({ hasText: code }).first()).toBeVisible();
+  }
+});
+
 test("usa Medellín como escena principal sin carrusel del hero", async ({ page }) => {
   await expect(page.locator(".hero-media img")).toBeVisible();
   await expect(page.locator(".hero-media-controls")).toHaveCount(0);
