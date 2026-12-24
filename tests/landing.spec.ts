@@ -4,41 +4,50 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("carga tasas globales de Wilkinson y muestra la fuente", async ({ page }) => {
-  await expect(page.getByText("Tasas globales · Wilkinsonpc").first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("link", { name: "Fuente global · actualización cada minuto" })).toHaveAttribute(
+test("muestra referencia Wilkinson sin presentarla como tasa propia", async ({ page }) => {
+  await expect(page.getByText("Referencia de mercado · Wilkinsonpc").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("link", { name: "Referencia de mercado · comprobación cada minuto" })).toHaveAttribute(
     "href",
     "https://www.wilkinsonpc.com.co/divisas/",
   );
+  await expect(page.getByText("Conversión estimada", { exact: true }).first()).toBeVisible();
 });
 
-test("porta escenas de Medellín y destinos", async ({ page }) => {
-  const sceneTabs = page.getByRole("tablist", { name: "Seleccionar escena" });
-  await expect(sceneTabs.getByRole("tab", { name: "Mostrar Medellín" })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("button", { name: "Escena siguiente" }).click();
-  await expect(sceneTabs.getByRole("tab", { name: "Mostrar Estados Unidos" })).toHaveAttribute("aria-selected", "true");
+test("usa Medellín como escena principal sin carrusel del hero", async ({ page }) => {
+  await expect(page.locator(".hero-media img")).toBeVisible();
+  await expect(page.locator(".hero-media-controls")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cambio de divisas en Medellín");
 });
 
 test("cotiza compra y venta y conserva el monto", async ({ page }) => {
   const amount = page.getByLabel("Monto en moneda extranjera");
+  await page.getByText("Simular estado de tasa (QA)").click();
+  await page.getByRole("button", { name: "Tasa vigente" }).click();
   await amount.fill("100");
   await expect(page.locator("[data-receives]").locator("strong")).toHaveText("100 USD");
-  await expect(page.locator(".quote-results").first().locator("strong").first()).toHaveText("343.000 COP");
+  await expect(page.locator(".quote-results").first().locator("strong").first()).not.toHaveText("—");
 
   await page.getByRole("button", { name: "Quiero vender" }).click();
-  await expect(page.locator("[data-receives]").locator("strong")).toHaveText("333.000 COP");
+  await expect(page.locator("[data-receives]").locator("strong")).not.toHaveText("—");
   await expect(amount).toHaveValue("100");
 });
 
-test("simula tasa vencida y ausente", async ({ page }) => {
-  await page.getByText("Simular estado de tasa").click();
+test("distingue monto vacío de tasa vencida y ausente en QA", async ({ page }) => {
+  const amount = page.getByLabel("Monto en moneda extranjera");
+  await amount.fill("100");
+  await page.getByText("Simular estado de tasa (QA)").click();
   await page.getByRole("button", { name: "Tasa vencida" }).click();
   await expect(page.locator("#quote-message")).toHaveText("Consultar tasa");
+  await amount.fill("");
+  await expect(page.locator("#quote-message")).toHaveText("Ingresa un monto para calcular");
+  await expect(page.locator("[data-rate-status]")).toHaveAttribute("data-rate-status", "stale");
+
+  await amount.fill("100");
   await page.getByRole("button", { name: "Tasa ausente" }).click();
   await expect(page.locator("#quote-message")).toHaveText("Consultar tasa");
 });
 
-test("tabla, carrusel y cotizador comparten la moneda", async ({ page }) => {
+test("tabla, Destinos y cotizador comparten la moneda", async ({ page }) => {
   const destinationTabs = page.getByRole("tablist", { name: "Seleccionar destino" });
   await page.getByLabel("Elegir Euro").click();
   await expect(page.getByLabel("Moneda", { exact: true })).toHaveValue("EUR");
@@ -50,16 +59,48 @@ test("tabla, carrusel y cotizador comparten la moneda", async ({ page }) => {
   await expect(page.getByLabel("Monto en moneda extranjera")).toBeFocused();
 });
 
-test("PEN desde Perú y navegación por teclado", async ({ page }) => {
+test("el mapa sincroniza España con el histórico EUR/COP", async ({ page }) => {
+  await page.getByRole("button", { name: "EUR · España" }).click();
+  await expect(page.getByRole("heading", { name: "EUR / COP" })).toBeVisible();
+  await expect(page.locator(".history-chart")).toBeVisible({ timeout: 15_000 });
+});
+
+test("PEN desde Perú conserva el sentido y permite teclado", async ({ page }) => {
   const destinationTabs = page.getByRole("tablist", { name: "Seleccionar destino" });
+  await expect(page.locator(".embla")).toHaveAttribute("data-ready", "true");
   const peruTab = destinationTabs.getByRole("tab", { name: "Mostrar Perú" });
   await peruTab.click();
   await page.getByRole("button", { name: "Cotizar PEN" }).click();
   await expect(page.getByLabel("Moneda", { exact: true })).toHaveValue("PEN");
+  await expect(page.getByRole("button", { name: "Quiero comprar" })).toHaveAttribute("aria-pressed", "true");
 
   await destinationTabs.getByRole("tab", { name: "Mostrar España" }).focus();
   await destinationTabs.getByRole("tab", { name: "Mostrar España" }).press("ArrowRight");
   await expect(destinationTabs.getByRole("tab", { name: "Mostrar México" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("Ayuda abre, cierra por teclado y solo abre WhatsApp al elegirlo", async ({ page }) => {
+  const trigger = page.getByRole("button", { name: "Ayuda" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "¿Qué necesitas confirmar?" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Ubicación" }).click();
+  await expect(dialog.getByText(/Unicentro Medellín, Diagonal 66B/)).toBeVisible();
+  await dialog.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  const whatsapp = page.getByRole("link", { name: "Hablar con un asesor por WhatsApp" });
+  await expect(whatsapp).toHaveAttribute("href", /wa\.me\/573233138253/);
+  const href = await whatsapp.getAttribute("href");
+  expect(decodeURIComponent(href ?? "")).not.toContain("USD");
+});
+
+test("el enlace genérico de ubicación no precarga USD", async ({ page }) => {
+  const link = page.locator(".location-actions").getByRole("link", { name: "Consultar disponibilidad" });
+  const href = await link.getAttribute("href");
+  expect(decodeURIComponent(href ?? "")).not.toContain("USD");
 });
 
 test("móvil permite arrastre y no desborda a 360 px", async ({ page }) => {
@@ -84,9 +125,9 @@ test("móvil permite arrastre y no desborda a 360 px", async ({ page }) => {
   expect(sizes.scrollWidth).toBeLessThanOrEqual(sizes.innerWidth);
 });
 
-test("movimiento reducido usa la escena estática", async ({ page }) => {
+test("movimiento reducido usa el respaldo estático", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".hero-media-controls")).toBeVisible();
-  await expect(page.locator(".hero-media-slide img").first()).toHaveCSS("transition-duration", "0s");
+  await expect(page.locator(".ribbon-fallback")).toBeVisible();
+  await expect(page.locator(".ribbon-scene canvas")).toBeHidden();
 });

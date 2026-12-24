@@ -2,16 +2,39 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { QuoteCard } from "./QuoteCard";
 import { TravelCarousel } from "./TravelCarousel";
 import { createDemoRateProvider, createLiveRateProvider, CurrencyCode, DEMO_CURRENCIES, QuoteMode } from "@/features/quote/rates";
 import { useLiveRates } from "@/features/quote/use-live-rates";
-import { getAvailabilityUrl, siteConfig } from "@/config/site";
-import { HeroMediaCarousel } from "./HeroMediaCarousel";
+import { approvedResponses, getAvailabilityUrl, siteConfig } from "@/config/site";
+import { HelpBubble } from "./HelpBubble";
+import { HistoryPanel } from "./HistoryPanel";
+
+const RibbonScene = dynamic(
+  () => import("./RibbonScene").then((module) => module.RibbonScene),
+  { ssr: false, loading: () => <div className="ribbon-scene ribbon-scene--loading" aria-hidden="true" /> },
+);
+
+function formatRate(value: bigint | null) {
+  return value === null
+    ? "—"
+    : (Number(value) / 100).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 2 });
+}
+
+function formatTimestamp(value: string | null) {
+  if (!value) return "Sin fecha";
+  return new Intl.DateTimeFormat("es-CO", {
+    timeZone: "America/Bogota",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
 
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
+  const [hasChosenCurrency, setHasChosenCurrency] = useState(false);
   const [mode, setMode] = useState<QuoteMode>("buy");
   const [amount, setAmount] = useState("");
   const liveRates = useLiveRates();
@@ -21,6 +44,8 @@ export default function LandingPage() {
       : createDemoRateProvider(),
     [liveRates.snapshot],
   );
+  const isLive = liveRates.status === "live";
+  const qaMode = process.env.NEXT_PUBLIC_QA_MODE === "true";
   useEffect(() => {
     const hash = window.location.hash;
     if (hash) window.requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView({ block: "start" }));
@@ -74,13 +99,18 @@ export default function LandingPage() {
     };
   }, []);
 
-  const selectCurrency = (code: CurrencyCode) => {
+  const changeCurrency = (code: CurrencyCode) => {
     setCurrency(code);
+    setHasChosenCurrency(true);
+  };
+
+  const selectCurrency = (code: CurrencyCode) => {
+    changeCurrency(code);
     document.querySelector("#cotizar")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const quoteCurrency = (code: CurrencyCode) => {
-    setCurrency(code);
+    changeCurrency(code);
     window.requestAnimationFrame(() => {
       document.querySelector("#cotizar")?.scrollIntoView({ behavior: "smooth", block: "start" });
       window.requestAnimationFrame(() => document.querySelector<HTMLInputElement>("#quote-amount")?.focus());
@@ -88,65 +118,94 @@ export default function LandingPage() {
   };
 
   const closeMenu = () => setMenuOpen(false);
+  const featuredCurrencies = DEMO_CURRENCIES.slice(0, 3);
+  const remainingCurrencies = DEMO_CURRENCIES.slice(3);
+
+  const renderRateRow = (item: (typeof DEMO_CURRENCIES)[number]) => {
+    const rate = rateProvider.getRate(item.code);
+    const status = rateProvider.getStatus(item.code);
+    const statusLabel = status === "valid"
+      ? "Dato vigente"
+      : status === "stale"
+        ? "Dato vencido"
+        : "Dato ausente";
+    return (
+      <button
+        className={`rates-row${currency === item.code ? " is-selected" : ""}`}
+        role="row"
+        type="button"
+        key={item.code}
+        onClick={() => selectCurrency(item.code)}
+        aria-label={`Elegir ${item.name}`}
+      >
+        <span role="cell"><b>{item.code}</b><small>{item.name}</small><small>{statusLabel} · {formatTimestamp(rate.updatedAt)}</small></span>
+        {isLive ? (
+          <>
+            <span role="cell" className="rate-value">{formatRate(rate.sellCents)}<small>Referencia de mercado</small></span>
+            <span role="cell" className="rate-value">{formatRate(rate.sellCents)}<small>Conversión estimada · COP por {item.code}</small></span>
+          </>
+        ) : (
+          <>
+            <span role="cell" className="rate-value">{formatRate(rate.sellCents)}<small>Compra mesa · COP por {item.code}</small></span>
+            <span role="cell" className="rate-value">{formatRate(rate.buyCents)}<small>Venta mesa · COP por {item.code}</small></span>
+          </>
+        )}
+      </button>
+    );
+  };
 
   return (
     <>
       <div className="scroll-progress" aria-hidden="true"><span /></div>
-      <aside className="section-rail" aria-label="Navegación lateral">
-        <a href="#inicio" aria-label="Inicio"><span /></a>
-        <a href="#divisas" aria-label="Divisas"><span /></a>
-        <a href="#viajes" aria-label="Viajes"><span /></a>
-        <a href="#como-funciona" aria-label="Cómo funciona"><span /></a>
-        <a href="#como-llegar" aria-label="Cómo llegar"><span /></a>
-        <a href="#preguntas" aria-label="Preguntas frecuentes"><span /></a>
-      </aside>
       <header className="site-header">
-        <a className="brand" href="#inicio" aria-label="Euro Manantial, inicio">
-          <Image src="/brand/logo-official.png" alt="Euro Manantial" width={172} height={44} />
+        <a className="brand brand--dark" href="#inicio" aria-label="Euro Manantial, inicio">
+          <Image src="/brand/logo-official.png" alt="Euro Manantial" width={172} height={38} priority />
         </a>
         <button className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((open) => !open)}>
           <span className="sr-only">Abrir menú</span>
           <span /><span /><span />
         </button>
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Secciones principales">
-          <a href="#cotizar" onClick={closeMenu}>Cotizar</a>
-          <a href="#divisas" onClick={closeMenu}>Divisas</a>
-          <a href="#viajes" onClick={closeMenu}>Viajes</a>
-          <a href="#como-llegar" onClick={closeMenu}>Cómo llegar</a>
-          <a href="#preguntas" onClick={closeMenu}>Preguntas frecuentes</a>
+          <a href="#cotizar" onClick={closeMenu}>Conversor</a>
+          <a href="#divisas" onClick={closeMenu}>Tasas</a>
+          <a href="#viajes" onClick={closeMenu}>Destinos</a>
+          <a href="#como-llegar" onClick={closeMenu}>Visítanos</a>
         </nav>
+        <a className="header-quote" href={getAvailabilityUrl()} target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
       </header>
 
       <main>
         <section className="hero" id="inicio" aria-labelledby="hero-title">
-          <HeroMediaCarousel />
+          <div className="hero-media" aria-hidden="true">
+            <Image src="/images/medellin-hero.webp" alt="" fill sizes="100vw" priority />
+            <div className="hero-media-shade" />
+          </div>
           <div className="hero-grid">
             <div className="hero-copy" data-reveal>
-              <span className="hero-index">CAMBIO LOCAL</span>
-              <h1 id="hero-title">Cambio de divisas en Unicentro Medellín</h1>
-              <p>Una cotización clara antes de cruzar la puerta.</p>
+              <h1 id="hero-title">Cambio de divisas en Medellín</h1>
+              <p>Calcula cuánto entregas y cuánto recibes. Confirma la tasa y disponibilidad antes de visitar Unicentro.</p>
             </div>
-            <div className="hero-quote" data-reveal>
-              <QuoteCard
-                currency={currency}
-                mode={mode}
-                amount={amount}
-                snapshot={liveRates.snapshot}
-                onCurrencyChange={setCurrency}
-                onModeChange={setMode}
-                onAmountChange={setAmount}
-              />
+            <div className="hero-tool-grid">
+              <div className="hero-quote" data-reveal>
+                <QuoteCard
+                  currency={currency}
+                  mode={mode}
+                  amount={amount}
+                  snapshot={liveRates.snapshot}
+                  qaMode={qaMode}
+                  onCurrencyChange={changeCurrency}
+                  onModeChange={setMode}
+                  onAmountChange={setAmount}
+                />
+              </div>
+              <HistoryPanel currency={currency} />
             </div>
             <div className="hero-location">
-              <span>Unicentro Medellín · Segundo piso · Local 320</span>
-              <a href={getAvailabilityUrl(currency)}>Consultar disponibilidad · {currency}</a>
+              <span>{siteConfig.location} · {siteConfig.floor} · {siteConfig.place}</span>
+              <a href={getAvailabilityUrl()}>Consultar disponibilidad</a>
             </div>
           </div>
-          <div className="hero-bottom" aria-hidden="true">
-            <span>MED · 6°14′N</span>
-            <span className="hero-line" />
-            <span>LOCAL 320</span>
-          </div>
+          <RibbonScene />
         </section>
 
         <section className="rates-section" id="divisas" aria-labelledby="rates-title">
@@ -156,48 +215,39 @@ export default function LandingPage() {
                 <span className="module-index">TASAS</span>
                 <h2 id="rates-title">Mesa de cambio</h2>
               </div>
-              <p className={`demo-badge${liveRates.status === "live" ? " is-live" : ""}`} aria-live="polite">
+              <p className={`demo-badge${isLive ? " is-live" : ""}`} aria-live="polite">
                 {liveRates.status === "loading"
                   ? "Actualizando tasas..."
-                  : liveRates.status === "live"
-                    ? "Tasas globales · Wilkinsonpc"
-                    : "Tasas de demostración"}
+                  : isLive
+                    ? "Referencia de mercado · Wilkinsonpc"
+                    : "Tasas propias de la mesa"}
               </p>
             </div>
-            <div className="rates-table" role="table" aria-label={liveRates.status === "live" ? "Tasas globales de Wilkinsonpc" : "Tasas de demostración"} data-reveal>
+            <div className="rates-table" role="table" aria-label={isLive ? "Referencia de mercado Wilkinsonpc" : "Tasas propias de la mesa"} data-reveal>
               <div className="rates-row rates-header" role="row">
                 <span role="columnheader">Divisa</span>
-                <span role="columnheader">Si compras la divisa</span>
-                <span role="columnheader">Si vendes la divisa</span>
+                <span role="columnheader">{isLive ? "Referencia de mercado" : "Compra mesa"}</span>
+                <span role="columnheader">{isLive ? "Conversión estimada" : "Venta mesa"}</span>
               </div>
-              {DEMO_CURRENCIES.map((item) => {
-                const rate = rateProvider.getRate(item.code);
-                const updated = rate.updatedAt
-                  ? new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(rate.updatedAt))
-                  : "—";
-                const format = (value: bigint | null) => value === null
-                  ? "—"
-                  : (Number(value) / 100).toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 2 });
-                return (
-                  <button className={`rates-row${currency === item.code ? " is-selected" : ""}`} role="row" type="button" key={item.code} onClick={() => selectCurrency(item.code)} aria-label={`Elegir ${item.name}`}>
-                    <span role="cell"><b>{item.code}</b><small>{item.name}</small><small>Actualización: {updated} · Bogotá</small></span>
-                    <span role="cell">{format(rate.sellCents)} <small>COP por {item.code}</small></span>
-                    <span role="cell">{format(rate.buyCents)} <small>COP por {item.code}</small></span>
-                  </button>
-                );
-              })}
+              {featuredCurrencies.map(renderRateRow)}
             </div>
+            <details className="rates-more">
+              <summary>Ver las 12 monedas</summary>
+              <div className="rates-table" role="table" aria-label="Resto de divisas">
+                {remainingCurrencies.map(renderRateRow)}
+              </div>
+            </details>
             <p className="update-time">
-              {liveRates.status === "live"
-                ? <>Fuente: <a href={liveRates.snapshot?.sourceUrl} target="_blank" rel="noreferrer">Wilkinsonpc · actualización cada minuto</a></>
+              {isLive
+                ? <>Fuente: <a href={liveRates.snapshot?.sourceUrl} target="_blank" rel="noreferrer">Wilkinsonpc · comprobación automática cada minuto</a></>
                 : liveRates.status === "loading"
                   ? "Actualizando fuente global..."
-                  : <>Fuente global no disponible. {liveRates.error ?? "Se muestra una tasa demostrativa."}</>}
+                  : <>Fuente global no disponible. {liveRates.error ?? "Se muestran tasas propias de la mesa."}</>}
             </p>
           </div>
         </section>
 
-        <TravelCarousel currency={currency} onQuoteCurrency={quoteCurrency} />
+        <TravelCarousel currency={currency} onQuoteCurrency={quoteCurrency} onSelectCurrency={changeCurrency} />
 
         <section className="steps-section" id="como-funciona" aria-labelledby="steps-title">
           <div className="section-wrap">
@@ -227,13 +277,14 @@ export default function LandingPage() {
               <h2 id="location-title">Unicentro Medellín</h2>
               <p className="location-floor">Segundo piso · Local 320</p>
               <p>{siteConfig.address}</p>
+              <p className="location-schedule">{siteConfig.schedule}</p>
               <dl>
                 <div><dt>Teléfono</dt><dd>{siteConfig.phone}</dd></div>
                 <div><dt>WhatsApp</dt><dd>{siteConfig.mobile}</dd></div>
               </dl>
               <div className="location-actions">
                 <a className="button button--gold" href={siteConfig.maps} target="_blank" rel="noreferrer">Cómo llegar</a>
-                <a className="button button--outline" href={getAvailabilityUrl(currency)} target="_blank" rel="noreferrer">Consultar disponibilidad</a>
+                <a className="button button--outline" href={getAvailabilityUrl()} target="_blank" rel="noreferrer">Consultar disponibilidad</a>
               </div>
             </div>
           </div>
@@ -247,11 +298,11 @@ export default function LandingPage() {
             </div>
             <div className="faq-list" data-reveal>
               {[
-                ["¿Cómo sé cuánto voy a recibir?", "Usa el cotizador para estimar la operación con la tasa demostrativa. El asesor confirma disponibilidad antes de la visita."],
-                ["¿Puedo comprar o vender divisas?", "Sí. Cambia entre “Quiero comprar” y “Quiero vender”; el cálculo usa el sentido adecuado de la mesa."],
-                ["¿Dónde queda Euro Manantial?", "Estamos en Unicentro Medellín, segundo piso, local 320."],
-                ["¿Qué datos necesito llevar?", "Si eres colombiano: cédula o tarjeta de identidad. Si eres extranjero: pasaporte, cédula de extranjería, DNI para países del pacto andino y Mercosur, o PEP para venezolanos."],
-                ["¿Qué límites y reglas aplican?", "La cantidad máxima depende de la existencia y disponibilidad. Toda operación exige una declaración firmada y no se puede cambiar divisas a nombre de otra persona."],
+                ["¿Cómo sé cuánto voy a recibir?", "El cotizador muestra una conversión estimada. Un asesor confirma disponibilidad antes de la visita."],
+                ["¿Puedo comprar o vender divisas?", approvedResponses.currencies],
+                ["¿Dónde queda Euro Manantial?", approvedResponses.location],
+                ["¿Qué datos necesito llevar?", approvedResponses.requirements],
+                ["¿Cuál es el horario?", approvedResponses.schedule],
               ].map(([question, answer]) => (
                 <details key={question}>
                   <summary>{question}</summary>
@@ -262,23 +313,14 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="closing-section" aria-labelledby="closing-title">
-          <div className="section-wrap closing-grid">
-            <div data-reveal>
-              <span className="module-index">CONCLUYE AQUÍ</span>
-              <h2 id="closing-title">Cotiza antes de venir</h2>
-            </div>
-            <a className="button button--gold" href="#cotizar">Ir al cotizador</a>
-          </div>
-        </section>
       </main>
 
       <footer className="site-footer">
-        <Image src="/brand/logo-official.png" alt="" width={170} height={44} />
+        <Image className="footer-logo" src="/brand/logo-official.png" alt="" width={170} height={37} />
         <div>
-          <p>Euro Manantial · Centro Comercial Unicentro</p>
+          <p>Euro Manantial · Unicentro Medellín</p>
           <p>{siteConfig.legalNotice}</p>
-          <Image src="/images/official/vigilado.png" alt="Vigilado por la DIAN y el Banco de la República" width={140} height={20} />
+          <p>{siteConfig.footerSeal}</p>
           <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
           <div className="footer-social">
             <a href={siteConfig.facebook} target="_blank" rel="noreferrer">Facebook</a>
@@ -286,6 +328,7 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+      <HelpBubble key={hasChosenCurrency ? currency : "general"} currency={hasChosenCurrency ? currency : undefined} />
     </>
   );
 }

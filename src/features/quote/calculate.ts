@@ -40,14 +40,14 @@ export function calculateQuote(
   rateCents: bigint | null,
   status: RateStatus,
 ): QuoteResult {
+  if (!input.trim()) {
+    return { kind: "empty", delivered: "—", received: "—", foreignCurrency: currency, copCurrency: "COP", appliedRate: null };
+  }
   if (status === "stale") {
     return { kind: "stale", delivered: "—", received: "—", foreignCurrency: currency, copCurrency: "COP", appliedRate: null, message: "Consultar tasa" };
   }
   if (status === "missing" || rateCents === null) {
     return { kind: "missing", delivered: "—", received: "—", foreignCurrency: currency, copCurrency: "COP", appliedRate: null, message: "Consultar tasa" };
-  }
-  if (!input.trim()) {
-    return { kind: "empty", delivered: "—", received: "—", foreignCurrency: currency, copCurrency: "COP", appliedRate: null };
   }
   const parsed = parseFixedAmount(input);
   if (!parsed) {

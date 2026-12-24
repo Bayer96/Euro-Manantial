@@ -48,7 +48,7 @@ export interface RateProvider {
   getUpdatedAt(code: CurrencyCode): string | null;
 }
 
-export function createDemoRateProvider(forceStatus?: "stale" | "missing"): RateProvider {
+export function createDemoRateProvider(forceStatus?: "valid" | "stale" | "missing"): RateProvider {
   const now = Date.parse("2026-12-19T14:49:00Z");
   const bogotaTime = new Date(now).toISOString();
 
@@ -82,7 +82,7 @@ export function createDemoRateProvider(forceStatus?: "stale" | "missing"): RateP
 
 export function createLiveRateProvider(
   snapshot: LiveRateSnapshot,
-  forceStatus?: "stale" | "missing",
+  forceStatus?: "valid" | "stale" | "missing",
 ): RateProvider {
   return {
     getRate(code) {

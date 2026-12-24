@@ -5,6 +5,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 import { CurrencyCode } from "@/features/quote/rates";
 import { getAvailabilityUrl } from "@/config/site";
+import { DestinationMap } from "./DestinationMap";
 
 const destinations: { name: string; currency: CurrencyCode; image: string; eyebrow: string; copy: string; position: string }[] = [
   { name: "Estados Unidos", currency: "USD", image: "/images/official/new-york.jpg", eyebrow: "USD · Estados Unidos", copy: "Dólares para preparar una ciudad que no espera.", position: "center" },
@@ -24,13 +25,15 @@ const destinations: { name: string; currency: CurrencyCode; image: string; eyebr
 interface TravelCarouselProps {
   currency: CurrencyCode;
   onQuoteCurrency: (currency: CurrencyCode) => void;
+  onSelectCurrency: (currency: CurrencyCode) => void;
 }
 
-export function TravelCarousel({ currency, onQuoteCurrency }: TravelCarouselProps) {
+export function TravelCarousel({ currency, onQuoteCurrency, onSelectCurrency }: TravelCarouselProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps", loop: false });
   const [selected, setSelected] = useState(0);
 
   const selectDestination = useCallback((index: number) => {
+    setSelected(index);
     emblaApi?.scrollTo(index);
   }, [emblaApi]);
 
@@ -46,8 +49,8 @@ export function TravelCarousel({ currency, onQuoteCurrency }: TravelCarouselProp
 
   useEffect(() => {
     const index = destinations.findIndex((destination) => destination.currency === currency);
-    if (index >= 0) selectDestination(index);
-  }, [currency, selectDestination]);
+    if (index >= 0) emblaApi?.scrollTo(index);
+  }, [currency, emblaApi]);
 
   const move = (direction: number) => {
     if (direction < 0) emblaApi?.scrollPrev();
@@ -76,8 +79,10 @@ export function TravelCarousel({ currency, onQuoteCurrency }: TravelCarouselProp
         <p>Elige una moneda y consulta la disponibilidad antes de tu visita.</p>
       </div>
 
+      <DestinationMap currency={currency} onSelectCurrency={onSelectCurrency} />
+
       <div className="travel-carousel" aria-label="Destinos y divisas">
-        <div className="embla" ref={emblaRef}>
+        <div className="embla" ref={emblaRef} data-ready={emblaApi ? "true" : "false"}>
           <div className="embla__container">
             {destinations.map((destination, index) => (
               <article id={`destination-slide-${index}`} className={`embla__slide${index === selected ? " is-active" : ""}`} key={destination.currency} aria-hidden={index === selected ? undefined : true}>

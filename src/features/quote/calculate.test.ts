@@ -33,6 +33,11 @@ describe("calculateQuote", () => {
     expect(calculateQuote("500", "USD", "buy", null, "missing").message).toBe("Consultar tasa");
   });
 
+  it("distingue monto vacío de tasa vencida o ausente", () => {
+    expect(calculateQuote("", "USD", "buy", null, "stale").kind).toBe("empty");
+    expect(calculateQuote("", "USD", "buy", null, "missing").kind).toBe("empty");
+  });
+
   it("usa una sola fuente para PEN y sus estados", () => {
     const provider = createDemoRateProvider();
     expect(provider.getRate("PEN").sellCents).toBe(101000n);
