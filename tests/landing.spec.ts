@@ -4,6 +4,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
+test("carga tasas globales de Wilkinson y muestra la fuente", async ({ page }) => {
+  await expect(page.getByText("Tasas globales · Wilkinsonpc").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("link", { name: "Fuente global · actualización cada minuto" })).toHaveAttribute(
+    "href",
+    "https://www.wilkinsonpc.com.co/divisas/",
+  );
+});
+
 test("porta escenas de Medellín y destinos", async ({ page }) => {
   const sceneTabs = page.getByRole("tablist", { name: "Seleccionar escena" });
   await expect(sceneTabs.getByRole("tab", { name: "Mostrar Medellín" })).toHaveAttribute("aria-selected", "true");

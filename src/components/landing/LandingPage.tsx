@@ -1,20 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { QuoteCard } from "./QuoteCard";
 import { TravelCarousel } from "./TravelCarousel";
-import { createDemoRateProvider, CurrencyCode, DEMO_CURRENCIES, QuoteMode } from "@/features/quote/rates";
+import { createDemoRateProvider, createLiveRateProvider, CurrencyCode, DEMO_CURRENCIES, QuoteMode } from "@/features/quote/rates";
+import { useLiveRates } from "@/features/quote/use-live-rates";
 import { getAvailabilityUrl, siteConfig } from "@/config/site";
 import { HeroMediaCarousel } from "./HeroMediaCarousel";
-
-const demoProvider = createDemoRateProvider();
 
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
   const [mode, setMode] = useState<QuoteMode>("buy");
   const [amount, setAmount] = useState("");
+  const liveRates = useLiveRates();
+  const rateProvider = useMemo(
+    () => liveRates.snapshot
+      ? createLiveRateProvider(liveRates.snapshot)
+      : createDemoRateProvider(),
+    [liveRates.snapshot],
+  );
   useEffect(() => {
     const hash = window.location.hash;
     if (hash) window.requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView({ block: "start" }));
@@ -121,7 +127,15 @@ export default function LandingPage() {
               <p>Una cotización clara antes de cruzar la puerta.</p>
             </div>
             <div className="hero-quote" data-reveal>
-              <QuoteCard currency={currency} mode={mode} amount={amount} onCurrencyChange={setCurrency} onModeChange={setMode} onAmountChange={setAmount} />
+              <QuoteCard
+                currency={currency}
+                mode={mode}
+                amount={amount}
+                snapshot={liveRates.snapshot}
+                onCurrencyChange={setCurrency}
+                onModeChange={setMode}
+                onAmountChange={setAmount}
+              />
             </div>
             <div className="hero-location">
               <span>Unicentro Medellín · Segundo piso · Local 320</span>
@@ -142,16 +156,22 @@ export default function LandingPage() {
                 <span className="module-index">TASAS</span>
                 <h2 id="rates-title">Mesa de cambio</h2>
               </div>
-              <p className="demo-badge">Tasas de demostración</p>
+              <p className={`demo-badge${liveRates.status === "live" ? " is-live" : ""}`} aria-live="polite">
+                {liveRates.status === "loading"
+                  ? "Actualizando tasas..."
+                  : liveRates.status === "live"
+                    ? "Tasas globales · Wilkinsonpc"
+                    : "Tasas de demostración"}
+              </p>
             </div>
-            <div className="rates-table" role="table" aria-label="Tasas de demostración" data-reveal>
+            <div className="rates-table" role="table" aria-label={liveRates.status === "live" ? "Tasas globales de Wilkinsonpc" : "Tasas de demostración"} data-reveal>
               <div className="rates-row rates-header" role="row">
                 <span role="columnheader">Divisa</span>
                 <span role="columnheader">Si compras la divisa</span>
                 <span role="columnheader">Si vendes la divisa</span>
               </div>
               {DEMO_CURRENCIES.map((item) => {
-                const rate = demoProvider.getRate(item.code);
+                const rate = rateProvider.getRate(item.code);
                 const updated = rate.updatedAt
                   ? new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(rate.updatedAt))
                   : "—";
@@ -167,7 +187,13 @@ export default function LandingPage() {
                 );
               })}
             </div>
-            <p className="update-time">Los precios pueden variar varias veces durante el día · America/Bogota</p>
+            <p className="update-time">
+              {liveRates.status === "live"
+                ? <>Fuente: <a href={liveRates.snapshot?.sourceUrl} target="_blank" rel="noreferrer">Wilkinsonpc · actualización cada minuto</a></>
+                : liveRates.status === "loading"
+                  ? "Actualizando fuente global..."
+                  : <>Fuente global no disponible. {liveRates.error ?? "Se muestra una tasa demostrativa."}</>}
+            </p>
           </div>
         </section>
 

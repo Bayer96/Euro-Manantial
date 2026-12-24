@@ -30,6 +30,18 @@ export interface CurrencyRate {
   updatedAt: string | null;
 }
 
+export interface LiveRateSnapshot {
+  source: "Wilkinsonpc";
+  sourceUrl: string;
+  fetchedAt: string;
+  updatedAt: string;
+  rates: Partial<Record<CurrencyCode, {
+    buyCents: bigint;
+    sellCents: bigint;
+    updatedAt: string;
+  }>>;
+}
+
 export interface RateProvider {
   getRate(code: CurrencyCode): CurrencyRate;
   getStatus(code: CurrencyCode): RateStatus;
@@ -61,6 +73,34 @@ export function createDemoRateProvider(forceStatus?: "stale" | "missing"): RateP
       const rate = DEMO_RATE_DATA[code];
       if (rate.buyCents === null || rate.sellCents === null) return "missing";
       return "valid";
+    },
+    getUpdatedAt(code) {
+      return this.getRate(code).updatedAt;
+    },
+  };
+}
+
+export function createLiveRateProvider(
+  snapshot: LiveRateSnapshot,
+  forceStatus?: "stale" | "missing",
+): RateProvider {
+  return {
+    getRate(code) {
+      const source = snapshot.rates[code];
+      return {
+        code,
+        name: DEMO_RATE_DATA[code].name,
+        buyCents: source?.buyCents ?? null,
+        sellCents: source?.sellCents ?? null,
+        updatedAt: source?.updatedAt ?? null,
+      };
+    },
+    getStatus(code) {
+      if (forceStatus) return forceStatus;
+      const source = snapshot.rates[code];
+      if (!source) return "missing";
+      const ageMinutes = (Date.now() - Date.parse(source.updatedAt)) / 60_000;
+      return ageMinutes > 90 ? "stale" : "valid";
     },
     getUpdatedAt(code) {
       return this.getRate(code).updatedAt;

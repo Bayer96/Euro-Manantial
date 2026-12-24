@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { calculateQuote } from "@/features/quote/calculate";
-import { createDemoRateProvider, CurrencyCode, QuoteMode } from "@/features/quote/rates";
+import { createDemoRateProvider, createLiveRateProvider, CurrencyCode, LiveRateSnapshot, QuoteMode } from "@/features/quote/rates";
 import { getAvailabilityUrl } from "@/config/site";
 
 export interface QuoteCardProps {
@@ -12,6 +12,7 @@ export interface QuoteCardProps {
   onCurrencyChange: (currency: CurrencyCode) => void;
   onModeChange: (mode: QuoteMode) => void;
   onAmountChange: (amount: string) => void;
+  snapshot?: LiveRateSnapshot | null;
   forceStatus?: "stale" | "missing";
   compact?: boolean;
 }
@@ -23,11 +24,19 @@ export function QuoteCard({
   onCurrencyChange,
   onModeChange,
   onAmountChange,
+  snapshot,
   forceStatus,
   compact = false,
 }: QuoteCardProps) {
   const [activeStatus, setActiveStatus] = useState<"stale" | "missing" | undefined>(forceStatus);
-  const provider = useMemo(() => createDemoRateProvider(activeStatus), [activeStatus]);
+  const provider = useMemo(
+    () => activeStatus
+      ? createDemoRateProvider(activeStatus)
+      : snapshot
+        ? createLiveRateProvider(snapshot)
+        : createDemoRateProvider(),
+    [activeStatus, snapshot],
+  );
   const rate = provider.getRate(currency);
   const status = provider.getStatus(currency);
   const appliedCents = mode === "buy" ? rate.sellCents : rate.buyCents;
@@ -43,7 +52,9 @@ export function QuoteCard({
           <span className="eyebrow">Cotizador</span>
           <h2 id="quote-title">Calcula tu cambio</h2>
         </div>
-        <span className="demo-badge">Tasas de demostración</span>
+        <span className={`demo-badge${snapshot ? " is-live" : ""}`}>
+          {snapshot ? "Tasas globales · Wilkinsonpc" : "Tasas de demostración"}
+        </span>
       </div>
 
       <div className="segment" aria-label="Tipo de operación">
@@ -97,6 +108,11 @@ export function QuoteCard({
         <span>Actualización: {updated} · Bogotá</span>
         <span>{currency} / COP</span>
       </div>
+      {snapshot && (
+        <a className="quote-source" href={snapshot.sourceUrl} target="_blank" rel="noreferrer">
+          Fuente global · actualización cada minuto
+        </a>
+      )}
       <a className="quote-confirm" href={getAvailabilityUrl(currency)} target="_blank" rel="noreferrer">
         Consultar disponibilidad · {currency}
       </a>

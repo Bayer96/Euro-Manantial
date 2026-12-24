@@ -12,6 +12,10 @@ La app queda en `http://localhost:3000`.
 ## Cotizador
 
 - El proveedor compartido entrega las tasas a la tabla y al cotizador.
+- `/api/rates` consulta cada minuto la tabla global de Wilkinsonpc y mantiene una caché CDN de 60 segundos.
+- El navegador refresca la fuente cada minuto y al volver a la pestaña.
+- Si Wilkinsonpc falla, la aplicación conserva la tasa demostrativa y muestra el estado de respaldo.
+- La fuente global es informativa; no sustituye la tasa operativa confirmada por Euro Manantial.
 - Las tasas demostrativas se muestran como «Tasas de demostración».
 - Los valores de demostración se tomaron del convertidor oficial de `https://euromanantial.com/wp/convertidor/` y se muestran con la fecha publicada allí.
 - La tabla usa la tasa de compra y venta que publica el sitio oficial; el código visible permanece como PEN, aunque el sitio oficial usa SOL.

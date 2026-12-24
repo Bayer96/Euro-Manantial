@@ -97,6 +97,7 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.6rem); line-height: .92; le
 .quote-heading h2 { font-size:2.35rem; margin:5px 0 18px; }
 .quote-heading .eyebrow { display:block; color:var(--mineral); font-size:.68rem; font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
 .demo-badge { display:inline-flex; border:1px solid rgba(184,138,74,.42); border-radius:99px; padding:7px 9px; color:#7b5d35; background:rgba(184,138,74,.07); font-size:.68rem; font-weight:800; white-space:nowrap; }
+.demo-badge.is-live { color:#0b6258; border-color:rgba(18,108,96,.35); background:rgba(18,108,96,.08); }
 .segment { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#e8eee9; border:1px solid rgba(18,108,96,.08); border-radius:12px; padding:5px; margin-bottom:16px; }
 .segment button { min-height:42px; border:0; border-radius:8px; background:transparent; color:var(--ink); font-size:.82rem; font-weight:800; }
 .segment button.active { background:var(--mineral); color:white; box-shadow:0 9px 20px rgba(18,108,96,.24); }
@@ -115,6 +116,7 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.6rem); line-height: .92; le
 .quote-message.is-alert { color:#8a4d24; font-weight:800; }
 .quote-meta { display:flex; justify-content:space-between; padding-top:8px; border-top:1px solid var(--line); color:#718084; font-size:.65rem; }
 .quote-confirm { display:flex; align-items:center; justify-content:center; min-height:44px; margin-top:12px; border-radius:8px; background:var(--brass); color:white; font-size:.78rem; font-weight:850; }
+.quote-source { display:block; margin-top:8px; color:#718084; font-size:.66rem; text-decoration:underline; }
 .rate-simulators { margin-top:8px; border-top:1px solid var(--line); padding-top:7px; font-size:.7rem; }
 .rate-simulators summary { color:#718084; }
 .rate-simulators div { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
@@ -130,6 +132,7 @@ h2 { margin: 12px 0 0; font-size: clamp(3rem, 5vw, 5.6rem); line-height: .92; le
 .rates-row small { margin-top:5px; color:#718084; }
 .rates-header { min-height:48px; color:#718084; background:transparent; font-size:.68rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .update-time { margin-top:14px; text-align:right; color:#718084; font-size:.72rem; }
+.update-time a { color:var(--mineral); text-decoration:underline; }
 
 .travel-section { padding:120px 0; background:var(--petroleum); color:white; overflow:hidden; }
 .travel-heading { width:min(1180px,calc(100% - 64px)); margin:0 auto 42px; display:grid; grid-template-columns:1.25fr .75fr; align-items:end; gap:40px; }
